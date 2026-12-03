@@ -36,8 +36,7 @@ main{max-width:1200px;margin:12px auto;padding:0 12px;display:grid;grid-template
 <div class="card"><b style="font-size:16px">🧭 明日扣抵基準價 (收盤&gt;基準=上揚)</b>
 <div class="g3"><div class="box"><small>5MA基準</small><div id="b5">-</div></div><div class="box"><small>10MA基準</small><div id="b10">-</div></div><div class="box"><small>24MA基準</small><div id="b24">-</div></div></div></div>
 <div class="card" style="height:210px"><canvas id="cv"></canvas></div>
-<div class="card" style="background:#fffbeb;border-color:#f59e0b"><b style="color:#d97706;font-size:16px">💡 診斷、大量K三價與停損防守</b><pre id="sum" style="margin-top:8px;font-size:15px;line-height:1.6;white-space:pre-wrap;font-family:inherit">--</pre></div></div></main>
-<script>
+<div class="card" style="background:#fffbeb;border-color:#f59e0b"><b style="color:#d97706;font-size:16px">💡 診斷、大量K三價與停損防守</b><pre id="sum" style="margin-top:8px;font-size:15px;line-height:1.6;white-space:pre-wrap;font-family:inherit">--</pre></div></div></main><script>
 const fb=[{id:"2330",name:"台積電",sector:"半導體",price:1050,change:25,percent:2.44,vol:35000,ma5:1032,ma10:1018,ma24:998,ma72:960,ma200:890,b5:1010,b10:995,b24:980,is_short:1,is_full:1,is_deduct:1,is_buy:1,is_vol:1,is_week:1,is_strong:1,is_reb:0,is_bear:0,has_warn:0,badge:"🔥五線多頭+扣抵助漲",summary:"載入最新盤勢中...",history:[995,1005,1000,1015,1020,1010,1025,1030,1025,1050]}];
 let D=fb,T="all",C=D[0],F=JSON.parse(localStorage.getItem("bf"))||["2330"],CH=null,CUR_LIST=[],SHOW_N=40;
 const sc=document.createElement("script");sc.src="stocks_data.js?v="+Date.now();

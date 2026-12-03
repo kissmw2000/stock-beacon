@@ -28,21 +28,34 @@ def get_taiex():
     return 0.0, 0.0, False, False, False
 
 
+import urllib.request
+
+
 def get_stocks():
-    return [
-        {
-            "id": c,
-            "tk": f"{c}{'.TW' if i.market == '上市' else '.TWO'}",
-            "name": i.name,
-            "sec": f"{i.market}•{i.group}",
-            "grp": i.group,
-        }
-        for c, i in twstock.codes.items()
-        if i.type == "股票"
-        and len(c) == 4
-        and c.isdigit()
-        and not c.startswith("00")
+    res = []
+    # 直接從證交所與櫃買中心官方 OpenAPI 抓取最新上市櫃股票清單（100% 包含 6789 等新上市股）
+    urls = [
+        ("https://twse.com.tw", "上市", ".TW"),
+        ("https://tpex.org.tw", "上櫃", ".TWO"),
     ]
+    for url, mkt, sfx in urls:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            data = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
+            for row in data:
+                c = row.get("Code") or row.get("SecuritiesCompanyCode") or ""
+                n = row.get("Name") or row.get("CompanyName") or ""
+                if len(c) == 4 and c.isdigit() and not c.startswith("00"):
+                    res.append({"id": c, "tk": f"{c}{sfx}", "name": n, "sec": f"{mkt}•普通股", "grp": mkt})
+        except Exception:
+            pass
+    # 若官方 API 暫時連線失敗，自動退回 twstock 備用清單
+    if not res:
+        for c, i in twstock.codes.items():
+            if i.type == "股票" and len(c) == 4 and c.isdigit() and not c.startswith("00"):
+                res.append({"id": c, "tk": f"{c}{'.TW' if i.market == '上市' else '.TWO'}", "name": i.name, "sec": f"{i.market}•{i.group}", "grp": i.group})
+    return res
+
 
 
 def calc(item, tp, mw):

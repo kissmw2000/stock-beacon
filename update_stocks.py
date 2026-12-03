@@ -248,7 +248,7 @@ def calc(item, tp, mw):
             + (" ".join(w) if w else "✅站穩開盤與均價，量價健康")
             + ("\nℹ️景氣循環股：請改看股價淨值比(PBR)，勿因低本益比無腦追高" if cyc else "")
         )
-               return {
+            return {
             "id": item["id"],
             "name": item["name"],
             "sector": item["sec"],

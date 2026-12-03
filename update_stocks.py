@@ -265,7 +265,7 @@ def calc(item, tp, mw):
             "b10": b10,
             "b24": b24,
             "is_short": int(s_ma),
-                    return {
+                        return {
             "id": item["id"],
             "name": item["name"],
             "sector": item["sec"],

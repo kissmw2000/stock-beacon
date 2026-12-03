@@ -248,88 +248,20 @@ def calc(item, tp, mw):
             + (" ".join(w) if w else "✅站穩開盤與均價，量價健康")
             + ("\nℹ️景氣循環股：請改看股價淨值比(PBR)，勿因低本益比無腦追高" if cyc else "")
         )
-        return {
-            "id": item["id"],
-            "name": item["name"],
-            "sector": item["sec"],
-            "price": pr,
-            "change": chg,
-            "percent": pct,
-            "vol": vol,
-            "ma5": m5,
-            "ma10": m10,
-            "ma24": m24,
-            "ma72": m72,
-            "ma200": m200,
-            "b5": b5,
-            "b10": b10,
-            "b24": b24,
-            "is_short": int(s_ma),
-                        return {
-            "id": item["id"],
-            "name": item["name"],
-            "sector": item["sec"],
-            "price": pr,
-            "change": chg,
-            "percent": pct,
-            "vol": vol,
-            "ma5": m5,
-            "ma10": m10,
-            "ma24": m24,
-            "ma72": m72,
-            "ma200": m200,
-            "b5": b5,
-            "b10": b10,
-            "b24": b24,
-            "is_short": int(s_ma),
-            "is_full": int(f_ma),
-            "is_deduct": int(ded),
-            "is_buy": int(swg or brk or pbk or lte),
-            "is_vol": int(vup),
-            "is_week": int(is_wk),
-            "is_strong": int(stg),
-            "is_reb": int(reb),
-            "is_bear": int(b_ma),
-            "has_warn": int(len(w) > 0),
-            "badge": bg,
-            "summary": sm,
-            "history": [round(float(x), 2) for x in h["Close"].tail(10)],
-        }
-    except Exception:
-        return None
-
-
-def main():
-    tp, b24, bm5, hgp, chp = get_taiex()
-    mw = bm5 or tp < 0
-    mwarn = (
-        "🚨大盤破5MA+缺口雙重反壓"
-        if (bm5 and hgp)
-        else (
-            "🚨大盤破5MA謹慎"
-            if bm5
-            else (
-                "⚖️震盪盤控資金"
-                if chp
-                else ("⚠️月乖離過熱" if b24 >= 5.0 else "多頭趨勢盤")
-            )
-        )
-    )
-    stks, res = get_stocks(), []
-    with ThreadPoolExecutor(max_workers=15) as ex:
-        for f in as_completed([ex.submit(calc, s, tp, mw) for s in stks]):
-            r = f.result()
-            if r:
-                res.append(r)
-    res.sort(key=lambda x: x["id"])
-    t = datetime.now().strftime("%Y-%m-%d %H:%M")
-    with open("stocks_data.js", "w", encoding="utf-8") as f:
-        f.write(
-            f"const LAST_UPDATE='{t} (大盤{tp}%|{mwarn})';const"
-            f" stocksData={json.dumps(res, ensure_ascii=False, separators=(',', ':'))};"
-        )
-    print(f"✅ 完成！共 {len(res)} 檔")
-
-
-main()
-
+        return dict(
+            id=item["id"],
+            name=item["name"],
+            sector=item["sec"],
+            price=pr,
+            change=chg,
+            percent=pct,
+            vol=vol,
+            ma5=m5,
+            ma10=m10,
+            ma24=m24,
+            ma72=m72,
+            ma200=m200,
+            b5=b5,
+            b10=b10,
+            b24=b24,
+            is_short=int(s_ma),

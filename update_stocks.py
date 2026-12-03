@@ -29,22 +29,20 @@ def get_taiex():
 
 
 def get_stocks():
-    res = []
-    for c, i in twstock.codes.items():
-        if (
-            i.type == "股票"
-            and len(c) == 4
-            and c.isdigit()
-            and not c.startswith("00")
-        ):
-            res.append({
-                "id": c,
-                "tk": f"{c}{'.TW' if i.market == '上市' else '.TWO'}",
-                "name": i.name,
-                "sec": f"{i.market}•{i.group}",
-                "grp": i.group,
-            })
-    return res
+    return [
+        {
+            "id": c,
+            "tk": f"{c}{'.TW' if i.market == '上市' else '.TWO'}",
+            "name": i.name,
+            "sec": f"{i.market}•{i.group}",
+            "grp": i.group,
+        }
+        for c, i in twstock.codes.items()
+        if i.type == "股票"
+        and len(c) == 4
+        and c.isdigit()
+        and not c.startswith("00")
+    ]
 
 
 def calc(item, tp, mw):
@@ -74,10 +72,10 @@ def calc(item, tp, mw):
             int(p2["Volume"] // 1000),
         )
         vm5 = float(h["Volume"].tail(5).mean() // 1000)
-        vr = round(vol / vm5, 2) if vm5 > 0 else 1.0
-        vvp = round(vol / pv, 2) if pv > 0 else 1.0
+        vr, vvp = (round(vol / vm5, 2) if vm5 > 0 else 1.0), (
+            round(vol / pv, 2) if pv > 0 else 1.0
+        )
         mv60 = float(h["Volume"].tail(60).max() // 1000)
-
         m5, m10, m24 = (
             round(float(h["Close"].tail(5).mean()), 2),
             round(float(h["Close"].tail(10).mean()), 2),
@@ -87,7 +85,6 @@ def calc(item, tp, mw):
         m200 = (
             round(float(h["Close"].tail(200).mean()), 2) if len(h) >= 200 else 0
         )
-
         tb5, b5, b10, b24 = (
             round(float(h["Close"].iloc[-6]), 2),
             round(float(h["Close"].iloc[-5]), 2),
@@ -102,7 +99,6 @@ def calc(item, tp, mw):
             if pdiff >= 3
             else (f"⚠️明日壓力增(+{pdiff}%)" if pdiff > 0 else f"✅明日壓力小({pdiff}%)")
         )
-
         r20 = h.iloc[-21:-1]
         bk = r20.loc[r20["Volume"].idxmax()]
         bkh, bkl, bka = (
@@ -113,7 +109,6 @@ def calc(item, tp, mw):
                 2,
             ),
         )
-
         is_wk = pr > float(h["Close"].tail(25).mean()) and pr > float(
             h["High"].iloc[-10:-5].max()
         )
@@ -131,12 +126,12 @@ def calc(item, tp, mw):
         ship = (pc > po) and (pv > p2v) and (chg < 0) and (vol > pv)
         rbf = (pc > po) and (pv < p2v) and (pr < pl) and (vol > pv)
         shk = (pr < m10) and (pr < m24) and (pr >= m24 * 0.94) and (chg > 0)
-
-        s_ma = m5 > m10 > m24
-        f_ma = s_ma and m72 > 0 and m200 > 0 and m24 > m72 > m200
-        b_ma = m5 < m10 < m24 and pr < m5
-        ded = pr > b5 and pr > b10 and pr > b24
-        h20 = float(r20["High"].max())
+        s_ma, f_ma, b_ma = (
+            (m5 > m10 > m24),
+            (m5 > m10 > m24 > m72 > m200 > 0),
+            (m5 < m10 < m24 and pr < m5),
+        )
+        ded, h20 = (pr > b5 and pr > b10 and pr > b24), float(r20["High"].max())
         brk = (pr > h20 or (pr > bkh and pr > bka)) and vol > pv and red
         swg = s_ma and is_wk and brk and (1.2 <= vr <= 2.8) and vol >= 800
         pbk = (
@@ -153,7 +148,6 @@ def calc(item, tp, mw):
         stg = (mw and s_ma and pr >= m5) or (pct - tp >= 2.5 and pr >= m5)
         reb = (not s_ma) and pr > m5 and pc < m5 and (not shk)
         cyc = any(k in item.get("grp", "") for k in ["航運", "光電", "鋼鐵", "造紙"])
-
         w = []
         if doji:
             w.append("🚨爆量十字變盤K棒")
@@ -189,7 +183,6 @@ def calc(item, tp, mw):
             w.append("⚠️月線基準跳高壓力大")
         if pr < f3m and s_ma:
             w.append(f"⏳未來3日扣抵高值({f3m})")
-
         bg = (
             "🏆波段起漲潛力股"
             if swg
@@ -271,3 +264,4 @@ def calc(item, tp, mw):
             "b5": b5,
             "b10": b10,
             "b24": b24,
+            "is_short": int(s_ma),

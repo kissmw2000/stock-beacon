@@ -1,0 +1,33 @@
+name: 每日台股數據自動更新
+
+on:
+  schedule:
+    # 台灣時間 (UTC+8) 週一至週五 14:40 自動執行 (UTC 06:40)
+    - cron: '40 6 * * 1-5'
+  workflow_dispatch: # 允許手動一鍵觸發更新
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取得倉庫檔案
+        uses: actions/checkout@v4
+
+      - name: 設定 Python 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安裝套件
+        run: pip install yfinance twstock
+
+      - name: 執行全台股指標計算
+        run: python update_stocks.py
+
+      - name: 自動上傳最新數據檔
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add stocks_data.js
+          git commit -m "自動更新每日台股數據" || exit 0
+          git push
